@@ -32,7 +32,7 @@ Launch the word comparison game from the project directory:
 streamlit run streamlit_app.py
 ```
 
-The game has a start screen, a guessing screen, and a result screen. Start a round to get a randomly selected hidden target from `words.txt`, then enter one word at a time to see its rounded semantic distance score. Lower scores mean the guess is more closely related. Scores below 500 have a green background, scores from 500 through 700 are yellow, and scores above 700 are red. Guess the target to win, or use **End game** or **Give up** to see the result and target word. Choose **Play again** to start a new round.
+The game has a start screen, a guessing screen, and a result screen. Start a round to get a randomly selected hidden target from `words.txt`, then enter one word at a time to see its rounded semantic distance score. Guesses listed for that target in `word_associations.json` receive a fixed score of 200; other guesses use the embedding score. Lower scores mean the guess is more closely related. Scores below 500 have a green background, scores from 500 through 700 are yellow, and scores above 700 are red. Guess the target to win, or use **End game** or **Give up** to see the result and target word. Choose **Play again** to start a new round.
 
 ## Experimentation
 
@@ -59,6 +59,7 @@ contexto-game/
 ├── main.py
 ├── streamlit_app.py
 ├── words.txt
+├── word_associations.json
 ├── requirements.txt
 ├── README.md
 ├── .gitignore

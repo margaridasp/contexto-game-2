@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import random
 from pathlib import Path
 
@@ -11,6 +12,7 @@ import streamlit as st
 from src.embeddings import EmbeddingService
 
 WORD_LIST_PATH = Path(__file__).with_name("words.txt")
+ASSOCIATIONS_PATH = Path(__file__).with_name("word_associations.json")
 
 
 @st.cache_resource
@@ -30,6 +32,16 @@ def load_words() -> tuple[str, ...]:
     if not words:
         raise ValueError(f"No words found in {WORD_LIST_PATH.name}.")
     return words
+
+
+@st.cache_data
+def load_associations() -> dict[str, frozenset[str]]:
+    """Load the quick-association words used for the fixed score."""
+    associations = json.loads(ASSOCIATIONS_PATH.read_text(encoding="utf-8"))
+    return {
+        target.casefold(): frozenset(word.casefold() for word in related_words)
+        for target, related_words in associations.items()
+    }
 
 
 def initialize_game_state() -> None:
@@ -65,7 +77,11 @@ def add_guess() -> None:
         return
 
     try:
-        score = get_embedding_service().rank_words(st.session_state.target, [guess])[0][1]
+        related_words = load_associations().get(st.session_state.target.casefold(), frozenset())
+        if guess.casefold() in related_words:
+            score = 200
+        else:
+            score = get_embedding_service().rank_words(st.session_state.target, [guess])[0][1]
     except (OSError, RuntimeError, ValueError) as error:
         st.session_state.guess_error = f"Could not score that word: {error}"
         return
